@@ -1,0 +1,195 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >
+  ReservaCloud - Infraestructura de red e instancia EC2
+  para pruebas y diagnostico de la API serverless.
+
+Parameters:
+
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues:
+      - t3.micro
+      - t3.small
+    Description: Tipo de instancia EC2.
+
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+  ApiUrl:
+    Type: String
+    Default: https://3ryz4gnpp4.execute-api.us-east-1.amazonaws.com/reservas
+
+Resources:
+
+  ReservaCloudVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-vpc
+        - Key: Project
+          Value: ReservaCloud
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ReservaCloudVPC
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: us-east-1a
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-public-subnet
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-igw
+
+  InternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref ReservaCloudVPC
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ReservaCloudVPC
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-public-rt
+
+  DefaultPublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  EC2SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for ReservaCloud diagnostics
+      VpcId: !Ref ReservaCloudVPC
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-ec2-sg
+
+  DiagnosticsInstance:
+    Type: AWS::EC2::Instance
+    DependsOn:
+      - DefaultPublicRoute
+      - PublicSubnetRouteTableAssociation
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: !Ref LatestAmiId
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds:
+        - !Ref EC2SecurityGroup
+
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+
+      CreditSpecification:
+        CPUCredits: standard
+
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+
+      Tags:
+        - Key: Name
+          Value: reserva-cloud-ec2
+        - Key: Project
+          Value: ReservaCloud
+
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+
+          exec > >(tee -a /var/log/reservacloud-init.log /dev/console) 2>&1
+
+          echo "=================================="
+          echo "ReservaCloud - EC2 Diagnostics"
+          echo "=================================="
+
+          date
+          hostname
+
+          echo "Testing ReservaCloud REST API..."
+
+          curl --fail --show-error --silent \
+            --retry 5 \
+            --connect-timeout 10 \
+            --max-time 30 \
+            --output /tmp/reservacloud-response.json \
+            --write-out 'HTTP status: %{http_code}\n' \
+            "${ApiUrl}"
+
+          RESULT=$?
+
+          if [ "$RESULT" -eq 0 ]; then
+            echo "ReservaCloud API connectivity: SUCCESS"
+          else
+            echo "ReservaCloud API connectivity: FAILED"
+          fi
+
+Outputs:
+
+  VpcId:
+    Description: ID de la VPC de ReservaCloud
+    Value: !Ref ReservaCloudVPC
+
+  PublicSubnetId:
+    Description: ID de la subred publica
+    Value: !Ref PublicSubnet
+
+  InternetGatewayId:
+    Description: ID del Internet Gateway
+    Value: !Ref InternetGateway
+
+  RouteTableId:
+    Description: ID de la tabla de rutas publica
+    Value: !Ref PublicRouteTable
+
+  SecurityGroupId:
+    Description: ID del grupo de seguridad
+    Value: !Ref EC2SecurityGroup
+
+  InstanceId:
+    Description: ID de la instancia EC2
+    Value: !Ref DiagnosticsInstance
+
+  PublicIp:
+    Description: IP publica de la instancia EC2
+    Value: !GetAtt DiagnosticsInstance.PublicIp
+
+  PrivateIp:
+    Description: IP privada de la instancia EC2
+    Value: !GetAtt DiagnosticsInstance.PrivateIp
