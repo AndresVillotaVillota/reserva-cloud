@@ -1,0 +1,33 @@
+
+{
+  "name": "reserva-cloud",
+  "version": "1.0.0",
+  "description": "ReservaCloud - Aplicacion cloud integral para la gestion de reservas de canchas deportivas.",
+  "scripts": {
+    "offline": "serverless offline",
+    "deploy": "serverless deploy",
+    "print": "serverless print",
+    "info": "serverless info"
+  },
+  "keywords": [
+    "cloud-computing",
+    "serverless",
+    "aws",
+    "lambda",
+    "api-gateway",
+    "dynamodb",
+    "s3",
+    "crud",
+    "reservas"
+  ],
+  "author": "Equipo ReservaCloud - Universidad de Antioquia",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1141.0",
+    "@aws-sdk/lib-dynamodb": "^3.1141.0"
+  },
+  "devDependencies": {
+    "serverless-offline": "^14.8.2"
+  }
+}

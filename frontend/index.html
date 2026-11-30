@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema cloud para la gestión de reservas deportivas">
+    <title>ReservaCloud | Gestión de reservas</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="brand">
+                <div class="brand-icon">&#9729;</div>
+                <div>
+                    <h1>ReservaCloud</h1>
+                    <p>Gestión inteligente de reservas</p>
+                </div>
+            </div>
+
+            <div class="cloud-label">
+                AWS Cloud
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <span class="eyebrow">PANEL DE ADMINISTRACIÓN</span>
+            <h2>Gestión de reservas</h2>
+            <p>Registra, consulta y administra las reservas de tus canchas deportivas desde un solo lugar.</p>
+        </section>
+
+        <section class="stats">
+            <article class="stat-card">
+                <span class="stat-label">Total de reservas</span>
+                <strong id="totalReservas">0</strong>
+                <span class="stat-description">Reservas registradas</span>
+            </article>
+
+            <article class="stat-card active-card">
+                <span class="stat-label">Reservas activas</span>
+                <strong id="reservasActivas">0</strong>
+                <span class="stat-description">Actualmente activas</span>
+            </article>
+
+            <article class="stat-card cancelled-card">
+                <span class="stat-label">Reservas canceladas</span>
+                <strong id="reservasCanceladas">0</strong>
+                <span class="stat-description">Reservas canceladas</span>
+            </article>
+        </section>
+
+        <div id="notification" class="notification hidden" role="status" aria-live="polite"></div>
+
+        <section class="panel" id="formPanel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 id="formTitle">Nueva reserva</h3>
+                    <p>Completa los datos para registrar una reserva.</p>
+                </div>
+            </div>
+
+            <form id="reservaForm">
+
+                <input type="hidden" id="reservaId">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre del cliente</label>
+                        <input
+                            type="text"
+                            id="nombre"
+                            placeholder="Ingresa el nombre"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fecha">Fecha de reserva</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cancha">Cancha deportiva</label>
+                        <select id="cancha" required>
+                            <option value="">Selecciona una cancha</option>
+                            <option value="Cancha 1 - Fútbol">Cancha 1 - Fútbol</option>
+                            <option value="Cancha 2 - Baloncesto">Cancha 2 - Baloncesto</option>
+                            <option value="Cancha 3 - Voleibol">Cancha 3 - Voleibol</option>
+                            <option value="Cancha 4 - Fútbol">Cancha 4 - Fútbol</option>
+                            <option value="Cancha 5 - Tenis">Cancha 5 - Tenis</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado">Estado</label>
+                        <select id="estado" required>
+                            <option value="activa">Activa</option>
+                            <option value="cancelada">Cancelada</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn" class="btn btn-primary">
+                        + Crear reserva
+                    </button>
+
+                    <button type="button" id="cancelBtn" class="btn btn-secondary hidden">
+                        Cancelar edición
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Reservas registradas</h3>
+                    <p>Consulta y administra todas las reservas.</p>
+                </div>
+
+                <button id="refreshBtn" class="btn btn-secondary">
+                    Actualizar
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <input
+                    type="search"
+                    id="searchInput"
+                    aria-label="Filtrar reservas"
+                    placeholder="Buscar por nombre, cancha o ID..."
+                >
+
+                <button id="searchIdBtn" class="btn btn-primary">
+                    Consultar ID
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Cancha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reservasTable">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Cargando reservas...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="architecture-info">
+            <h3>Infraestructura Cloud</h3>
+            <p>Aplicación desarrollada con una arquitectura serverless sobre Amazon Web Services.</p>
+
+            <div class="services">
+                <span>Amazon S3</span>
+                <span>API Gateway</span>
+                <span>AWS Lambda</span>
+                <span>DynamoDB</span>
+                <span>CloudWatch</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <strong>ReservaCloud</strong>
+        <p>Proyecto Final - Cloud Computing</p>
+        <p>Universidad de Antioquia | 2026</p>
+    </footer>
+
+</body>
+</html>

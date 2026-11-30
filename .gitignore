@@ -1,0 +1,45 @@
+# Node.js dependencies
+node_modules/
+
+# Serverless Framework
+.serverless/
+.serverless_plugins/
+.serverlessrc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# AWS credentials and local configuration
+.aws/
+credentials
+credentials.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build and coverage
+dist/
+build/
+coverage/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
